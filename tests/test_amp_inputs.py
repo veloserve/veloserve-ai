@@ -1,7 +1,12 @@
 from __future__ import annotations
 
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
+from veloserve_ai_amp import repo_context
 from veloserve_ai_amp.inputs import normalize_inputs
 
 
@@ -51,13 +56,36 @@ class AmpInputsTests(unittest.TestCase):
         )
 
     def test_repo_profile_exposes_real_repo_stack_details(self) -> None:
-        normalized = normalize_inputs({"repo_scope": "velopanel"})
+        # `repos/` holds gitignored local clones of the product repos, so this
+        # asserts against a fixture mirror rather than whatever the developer
+        # happens to have checked out.
+        with tempfile.TemporaryDirectory() as tmp:
+            repo_dir = Path(tmp) / "velopanel"
+            (repo_dir / "panel-ui" / "src" / "pages").mkdir(parents=True)
+            (repo_dir / "Cargo.toml").write_text("[package]\n", encoding="utf-8")
+            (repo_dir / "panel-ui" / "package.json").write_text(
+                json.dumps({"devDependencies": {"svelte": "^5.0.0"}}), encoding="utf-8"
+            )
+            (repo_dir / "panel-ui" / "src" / "pages" / "CreateAccount.svelte").write_text(
+                "", encoding="utf-8"
+            )
 
-        repo_profile = normalized["repo_profile"]
+            with mock.patch.object(repo_context, "REPOS_DIR", Path(tmp)):
+                normalized = normalize_inputs({"repo_scope": "velopanel"})
+
+            repo_profile = normalized["repo_profile"]
+
         self.assertIn("Repo profile for `velopanel`", repo_profile)
         self.assertIn("Rust", repo_profile)
         self.assertIn("Svelte SPA at panel-ui/package.json", repo_profile)
         self.assertIn("panel-ui/src/pages/CreateAccount.svelte", repo_profile)
+
+    def test_repo_profile_reports_missing_mirror_instead_of_failing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(repo_context, "REPOS_DIR", Path(tmp)):
+                normalized = normalize_inputs({"repo_scope": "velopanel"})
+
+        self.assertIn("missing local mirror", normalized["repo_profile"])
 
 
 if __name__ == "__main__":

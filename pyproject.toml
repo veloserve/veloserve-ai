@@ -9,6 +9,9 @@ dependencies = [
   "python-dotenv>=1.0.1"
 ]
 
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
 [project.scripts]
 veloserve-ai-amp = "veloserve_ai_amp.main:run"
 run_crew = "veloserve_ai_amp.main:run"
