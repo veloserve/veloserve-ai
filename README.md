@@ -12,9 +12,26 @@ CrewAI workspace for coordinating work across the VeloServe product family:
 
 - `crews/` - crew definitions and shared runner code
 - `knowledge/` - shared product, repo, and routing context
-- `repos/` - local clones of VeloServe repositories
+- `repos/` - local clones of VeloServe repositories (gitignored, see below)
 - `reports/` - generated crew outputs
 - `runbooks/` - operating rules for AI execution
+
+All of these resolve relative to the checkout the code is run from, so several checkouts
+on one machine stay independent.
+
+## Repository Mirrors
+
+`repos/` is gitignored and therefore empty on a fresh checkout. Several crews are
+configured to read files out of it (`crews/*/config/context.yaml`), so populate it first:
+
+```bash
+./scripts/sync_repos.sh            # all repositories
+./scripts/sync_repos.sh platform   # or just one
+```
+
+The runner refuses to start a crew when a configured context file is missing, rather than
+substituting a placeholder and producing a confident report from context it never read.
+`tests/test_amp_inputs.py` also reads the `velopanel` mirror, so run this before `pytest`.
 
 ## Current Crew Set
 
