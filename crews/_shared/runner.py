@@ -8,9 +8,17 @@ import yaml
 from crewai import Agent, Crew, Process, Task
 
 
-BASE = Path.home() / "Projects" / "veloserve-ai"
+# Resolved from this file, the same way `src/veloserve_ai_amp/context.py` does it, so a crew
+# always reads the checkout it was launched from. Anything derived from $HOME binds every run
+# to one machine's copy of the repo and silently reads and writes that copy instead.
+BASE = Path(__file__).resolve().parents[2]
 REPORTS_DIR = BASE / "reports"
 KNOWLEDGE_DIR = BASE / "knowledge"
+REPOS_DIR = BASE / "repos"
+
+
+class MissingContextError(RuntimeError):
+    """A file a crew was configured to read is not present in this checkout."""
 
 
 def load_yaml(path: Path):
@@ -19,9 +27,31 @@ def load_yaml(path: Path):
 
 
 def read_text(path: Path) -> str:
-    if not path.exists():
-        return f"Missing file: {path}"
     return path.read_text(encoding="utf-8", errors="ignore")
+
+
+def require_context_files(paths: list[Path]) -> None:
+    """Fail before the crew starts if any configured context file is missing.
+
+    Rendering a placeholder instead leaves the agent reasoning over the literal string
+    `Missing file: ...` and still producing a confident report, with no warning and no
+    non-zero exit. There is no way to tell such a report from a real one afterwards.
+    """
+    missing = [path for path in paths if not path.is_file()]
+    if not missing:
+        return
+
+    listed = "\n".join(f"  - {path}" for path in missing)
+    hint = ""
+    if any(REPOS_DIR in path.parents for path in missing):
+        hint = (
+            "\n\nPaths under repos/ are local mirrors of the product repositories and are"
+            "\ngitignored. Run scripts/sync_repos.sh to create them."
+        )
+    raise MissingContextError(
+        f"Crew context is incomplete — {len(missing)} configured file(s) missing:\n"
+        f"{listed}{hint}"
+    )
 
 
 def build_shared_context(extra_files: list[Path] | None = None) -> str:
@@ -36,6 +66,8 @@ def build_shared_context(extra_files: list[Path] | None = None) -> str:
 
     for path in extra_files or []:
         sections.append((f"Additional context: {path.name}", path))
+
+    require_context_files([path for _, path in sections])
 
     rendered = []
     for title, path in sections:

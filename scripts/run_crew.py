@@ -8,7 +8,8 @@ import sys
 import yaml
 
 
-BASE = Path.home() / "Projects" / "veloserve-ai"
+# Resolved from this file so the launcher drives the checkout it lives in.
+BASE = Path(__file__).resolve().parents[1]
 sys.path.append(str(BASE / "crews"))
 sys.path.append(str(BASE / "src"))
 

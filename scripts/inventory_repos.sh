@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE="$HOME/Projects/veloserve-ai"
+BASE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPOS="$BASE/repos"
 OUT="$BASE/knowledge/repos/repos_inventory.md"
 
