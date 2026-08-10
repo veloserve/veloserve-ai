@@ -3,12 +3,20 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 import yaml
 
 
-BASE = Path.home() / "Projects" / "veloserve-ai"
+def resolve_base() -> Path:
+    override = os.environ.get("VELOSERVE_AI_BASE")
+    if override:
+        return Path(override).expanduser().resolve()
+    return Path(__file__).resolve().parents[1]
+
+
+BASE = resolve_base()
 sys.path.append(str(BASE / "crews"))
 sys.path.append(str(BASE / "src"))
 

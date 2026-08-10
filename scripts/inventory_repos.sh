@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE="$HOME/Projects/veloserve-ai"
-REPOS="$BASE/repos"
-OUT="$BASE/knowledge/repos/repos_inventory.md"
+BASE="${VELOSERVE_AI_BASE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+REPOS="${VELOSERVE_AI_REPOS_DIR:-$BASE/repos}"
+OUT="${VELOSERVE_AI_REPO_INVENTORY:-$BASE/knowledge/repos/repos_inventory.md}"
 
 mkdir -p "$(dirname "$OUT")"
 
