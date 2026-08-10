@@ -3,11 +3,14 @@ name = "veloserve-ai-amp"
 version = "0.1.0"
 description = "AMP-ready CrewAI entrypoint for VeloServe orchestration."
 authors = [{ name = "Nemanja Djuric" }]
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.11,<3.14"
 dependencies = [
   "crewai[tools]==1.14.7",
   "python-dotenv>=1.0.1"
 ]
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
 
 [project.scripts]
 veloserve-ai-amp = "veloserve_ai_amp.main:run"
