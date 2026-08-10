@@ -12,9 +12,29 @@ CrewAI workspace for coordinating work across the VeloServe product family:
 
 - `crews/` - crew definitions and shared runner code
 - `knowledge/` - shared product, repo, and routing context
-- `repos/` - local clones of VeloServe repositories
-- `reports/` - generated crew outputs
+- `reports/` - generated crew outputs, created on demand
 - `runbooks/` - operating rules for AI execution
+- `scripts/` - local launchers, inventory helpers, and QA utilities
+- `src/` - AMP entrypoint package and shared input normalization
+
+Operator-local checkout mirrors can live under `repos/` if you want a single workspace for
+related VeloServe repositories, but that directory is not required for basic local crew runs and
+is not expected to be committed.
+
+If you do want repo-aware prompts and inventory generation, either create local mirrors under
+`repos/` or point the helpers at another checkout root with environment overrides such as
+`VELOSERVE_AI_REPOS_DIR`.
+
+## Local Setup
+
+From the repo root:
+
+```bash
+uv sync --locked --python 3.11
+```
+
+This creates the local `.venv` and installs the pinned dependencies used by the README examples
+below.
 
 ## Current Crew Set
 
@@ -32,8 +52,7 @@ CrewAI workspace for coordinating work across the VeloServe product family:
 From the workspace root:
 
 ```bash
-source venv/bin/activate
-python crews/platform_crew/crew.py
+uv run python crews/platform_crew/crew.py
 ```
 
 Each crew writes a markdown report into `reports/`.
@@ -43,8 +62,7 @@ Each crew writes a markdown report into `reports/`.
 Use the local launcher to run any crew with a task-oriented prompt:
 
 ```bash
-source venv/bin/activate
-python scripts/run_crew.py platform \
+uv run python scripts/run_crew.py platform \
   --goal "Review the next billing improvements for platform.veloserve.io" \
   --repo-scope "platform" \
   --constraints "No production deploys; keep work PR-sized" \
@@ -54,8 +72,7 @@ python scripts/run_crew.py platform \
 The launcher also supports the newer structured AMP-style schema:
 
 ```bash
-source venv/bin/activate
-python scripts/run_crew.py platform \
+uv run python scripts/run_crew.py platform \
   --task-type review_segment \
   --repo-scope platform \
   --segment billing \
@@ -68,8 +85,7 @@ python scripts/run_crew.py platform \
 Another example for VeloPanel:
 
 ```bash
-source venv/bin/activate
-python scripts/run_crew.py panel \
+uv run python scripts/run_crew.py panel \
   --goal "Add quota enforcement for account-level domain and database creation" \
   --repo-scope "velopanel" \
   --constraints "No destructive account changes; verify ownership and quota checks" \
@@ -83,24 +99,22 @@ Common review profiles are available for `platform` and `panel`.
 Examples:
 
 ```bash
-source venv/bin/activate
-python scripts/run_crew.py platform --preset billing-review
-python scripts/run_crew.py platform --preset auth-review
-python scripts/run_crew.py platform --preset billing-structured
-python scripts/run_crew.py platform --preset webhooks-hardening
-python scripts/run_crew.py platform --preset observability-issue
-python scripts/run_crew.py panel --preset quota-review
-python scripts/run_crew.py panel --preset ownership-audit
-python scripts/run_crew.py panel --preset ownership-hardening-issue
-python scripts/run_crew.py panel --preset packages-flow-plan
-python scripts/run_crew.py panel --preset account-limits-enforcement
+uv run python scripts/run_crew.py platform --preset billing-review
+uv run python scripts/run_crew.py platform --preset auth-review
+uv run python scripts/run_crew.py platform --preset billing-structured
+uv run python scripts/run_crew.py platform --preset webhooks-hardening
+uv run python scripts/run_crew.py platform --preset observability-issue
+uv run python scripts/run_crew.py panel --preset quota-review
+uv run python scripts/run_crew.py panel --preset ownership-audit
+uv run python scripts/run_crew.py panel --preset ownership-hardening-issue
+uv run python scripts/run_crew.py panel --preset packages-flow-plan
+uv run python scripts/run_crew.py panel --preset account-limits-enforcement
 ```
 
 You can still override any preset field:
 
 ```bash
-source venv/bin/activate
-python scripts/run_crew.py panel \
+uv run python scripts/run_crew.py panel \
   --preset quota-review \
   --goal "Review quota enforcement specifically for addon domains and database creation"
 ```
@@ -118,14 +132,14 @@ This repo now includes an AMP-ready CrewAI project under `src/veloserve_ai_amp/`
 ### Prepare Environment
 
 Copy `.env.example` to `.env` and set the LLM provider variables you actually use.
+For the default OpenAI-backed flow, `OPENAI_API_KEY` must be present before crew execution.
 
 ### Local Test
 
 ```bash
-source venv/bin/activate
 PYTHONPATH=src \
 VELOSERVE_AI_INPUTS_JSON='{"task_type":"review_segment","repo_scope":"platform","segment":"billing","target":"platform.veloserve.io","artifacts_required":["findings_list","staging_checklist","pr_candidates"]}' \
-  venv/bin/python -m veloserve_ai_amp.main
+  uv run python -m veloserve_ai_amp.main
 ```
 
 The module entrypoint now prints the final crew output, so this command works as a real local smoke test.
@@ -151,13 +165,12 @@ Legacy `goal` payloads still work. The AMP wrapper now synthesizes a routing goa
 From the repo root:
 
 ```bash
-source venv/bin/activate
-crewai login
-crewai deploy validate
-crewai deploy create
-crewai deploy push
-crewai deploy status
-crewai deploy logs
+uv run crewai login
+uv run crewai deploy validate
+uv run crewai deploy create
+uv run crewai deploy push
+uv run crewai deploy status
+uv run crewai deploy logs
 ```
 
 AMP deployment notes:
