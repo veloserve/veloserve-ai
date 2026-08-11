@@ -1,6 +1,6 @@
 # Veloserve Repository Inventory
 
-Generated: Sat Jun 13 11:33:57 CEST 2026
+Generated: Tue Aug 11 10:33:10 CEST 2026
 
 ## community
 
@@ -35,11 +35,11 @@ Generated: Sat Jun 13 11:33:57 CEST 2026
 **Default branch:** main
 
 **Recent commits:**
-382f2b7 Merge pull request #28 from veloserve/fix/persist-session-email-conflict
-959377f fix(auth): resolve canonical user_id from DB in persist_auth_session
-0c8f9a9 Merge pull request #27 from veloserve/fix/magic-link-duplicate-user
-2c0c6ea fix(auth): handle returning users in magic link verify (ON CONFLICT DO NOTHING)
-a868100 Merge pull request #26 from veloserve/fix/magic-link-redirect
+1f03017 fix: harden billing webhook replay handling
+1c56cfd Merge pull request #48 from veloserve/fix/checkout-complete-idempotency
+f336a90 fix: harden checkout completion replay
+eb94fe5 Merge pull request #46 from veloserve/fix/magic-link-auth-concurrency-tests
+3cc5924 test: cover repeated magic-link verification
 
 **Detected files:**
 ./Cargo.toml
@@ -72,11 +72,11 @@ scripts
 **Default branch:** main
 
 **Recent commits:**
-74e8f96 Merge pull request #23 from veloserve/fix/email-service-check
-d1deb2b feat(admin): Software Installer, custom services/software, PHP modules, service config
-349e183 fix(email): require email service configured before creating account-level email
-287ce50 chore: release 1.0.5
-e03b408 Merge pull request #22 from veloserve/feat/account-databases-privileges
+2544b6e fix: tighten domain and database validation
+d1c1edc Merge pull request #31 from veloserve/fix/account-limit-serialization
+99914f6 fix: serialize account limit mutations
+c22bb96 Merge pull request #29 from veloserve/fix/account-ownership-hardening
+c4a39b7 style: apply rustfmt import layout
 
 **Detected files:**
 ./Cargo.toml
