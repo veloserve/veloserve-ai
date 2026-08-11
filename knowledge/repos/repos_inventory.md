@@ -1,6 +1,6 @@
 # Veloserve Repository Inventory
 
-Generated: Tue Aug 11 10:04:00 CEST 2026
+Generated: Tue Aug 11 10:33:10 CEST 2026
 
 ## community
 
@@ -64,7 +64,6 @@ docs
 fly.toml
 github-test.txt
 scripts
-target
 
 ## velopanel
 
@@ -97,7 +96,6 @@ install.sh
 migrations
 panel-ui
 src
-target
 uninstall.sh
 velopanel.example.toml
 velopanel.service

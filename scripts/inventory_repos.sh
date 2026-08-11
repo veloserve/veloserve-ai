@@ -7,6 +7,23 @@ OUT="$BASE/knowledge/repos/repos_inventory.md"
 
 mkdir -p "$(dirname "$OUT")"
 
+TRANSIENT_DIRS=(
+  .next
+  .turbo
+  build
+  coverage
+  dist
+  node_modules
+  out
+  target
+)
+
+FIND_PRUNE_ARGS=()
+for dir in "${TRANSIENT_DIRS[@]}"; do
+  FIND_PRUNE_ARGS+=(-name "$dir" -o)
+done
+unset 'FIND_PRUNE_ARGS[${#FIND_PRUNE_ARGS[@]}-1]'
+
 echo "# Veloserve Repository Inventory" > "$OUT"
 echo "" >> "$OUT"
 echo "Generated: $(date)" >> "$OUT"
@@ -32,13 +49,16 @@ for repo in "$REPOS"/*; do
   echo "" >> "$OUT"
 
   echo "**Detected files:**" >> "$OUT"
-  find . -maxdepth 2 -type f \
-    \( -name "package.json" -o -name "composer.json" -o -name "requirements.txt" -o -name "pyproject.toml" -o -name "Dockerfile" -o -name "docker-compose.yml" -o -name "go.mod" -o -name "Cargo.toml" -o -name "README.md" \) \
+  find . -maxdepth 2 \
+    \( -type d \( "${FIND_PRUNE_ARGS[@]}" \) -prune \) -o \
+    \( -type f \( -name "package.json" -o -name "composer.json" -o -name "requirements.txt" -o -name "pyproject.toml" -o -name "Dockerfile" -o -name "docker-compose.yml" -o -name "go.mod" -o -name "Cargo.toml" -o -name "README.md" \) -print \) \
     | sort >> "$OUT"
   echo "" >> "$OUT"
 
   echo "**Top-level structure:**" >> "$OUT"
-  find . -maxdepth 1 -mindepth 1 | sort | sed 's#^\./##' >> "$OUT"
+  find . -maxdepth 1 -mindepth 1 \
+    ! \( -type d \( "${FIND_PRUNE_ARGS[@]}" \) \) \
+    | sort | sed 's#^\./##' >> "$OUT"
   echo "" >> "$OUT"
 done
 
